@@ -1,0 +1,51 @@
+body {
+    background: #0b0b0b;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+
+h1 {
+    color: red;
+    letter-spacing: 2px;
+}
+
+#insights {
+    margin: 15px;
+    font-size: 18px;
+    color: #00ffcc;
+}
+
+table {
+    margin: auto;
+    border-collapse: collapse;
+    width: 60%;
+    margin-top: 20px;
+}
+
+th {
+    color: red;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #333;
+}
+
+tr:hover {
+    background-color: #222;
+}
+
+canvas {
+    width: 80%;
+    margin-top: 30px;
+}
+
+button {
+    background: red;
+    color: white;
+    border: none;
+    padding: 12px;
+    margin-top: 20px;
+    cursor: pointer;
+}
