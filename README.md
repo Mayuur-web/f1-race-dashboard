@@ -93,37 +93,16 @@ app.run(port=5001)  # Use a different port
 - Check that JSON data is being returned from the backend
 
 ## 📊 Data Source
-- **FastF1 API** - Official Formula 1 timing data and telemetry
-- Real-time race updates during F1 events
-- Historical data for past seasons and races
+FastF1 API (official F1 timing data)
 
-## 📈 Future Improvements
-- 🔄 Real-time race updates with WebSocket support
-- 🤖 Machine learning predictions for race outcomes
-- 📡 Advanced telemetry overlays and driver telemetry data
-- 📱 Mobile-responsive design improvements
-- 🔐 User authentication and personalized dashboards
-- 📧 Notifications for race events and alerts
+## ▶️ Run Locally
 
-## 🤝 Contributing
-Contributions are welcome! Feel free to:
-- Fork the repository
-- Create a feature branch (`git checkout -b feature/amazing-feature`)
-- Commit your changes (`git commit -m 'Add amazing feature'`)
-- Push to the branch (`git push origin feature/amazing-feature`)
-- Open a Pull Request
+pip install -r requirements.txt  
+python backend/app.py  
 
-## 📄 License
-This project is open source and available under the MIT License. See LICENSE file for details.
+Open frontend/index.html
 
-## 👤 Author
-[Mayuur-web](https://github.com/Mayuur-web)
-
-## 🙏 Acknowledgments
-- [FastF1](https://theoehrly.github.io/FastF1/) - For providing excellent F1 data access
-- [Flask](https://flask.palletsprojects.com/) - Web framework
-- [Chart.js](https://www.chartjs.org/) - Data visualization library
-
----
-
-**Questions or Issues?** Feel free to [open an issue](https://github.com/Mayuur-web/f1-race-dashboard/issues) on GitHub!
+## 📌 Future Improvements
+- Real-time race updates
+- Machine learning predictions
+- Advanced telemetry overlays
