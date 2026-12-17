@@ -67,7 +67,13 @@ What to check:
 3. **Rollover when a session starts** — open `?sim=2026-05-23T19:59:55Z` and wait about 7 seconds. The hero changes from "Next session starts in" to "Live session · ends in", and the badges change from **Next up** to **Live**.
 
 ### Deploy (GitHub Pages)
-The workflow in `.github/workflows/pages.yml` publishes the `f1-weekend-2026/` folder to GitHub Pages on every push to `main`. Enable it once under **Settings → Pages → Build and deployment → Source: GitHub Actions** (or run `gh api -X POST repos/Mayuur-web/f1-race-dashboard/pages -f build_type=workflow`).
+GitHub Pages serves the `gh-pages` branch, which holds a copy of `f1-weekend-2026/` at its root. The site is live at https://mayuur-web.github.io/f1-race-dashboard/ and redeploys on every push to `gh-pages`.
+
+After changing the app, update the live site with:
+```bash
+npx --yes gh-pages -d f1-weekend-2026
+```
+Or push the folder to the `gh-pages` branch from a clean copy of the files.
 
 ### Data source
 [OpenF1](https://openf1.org/docs) — public API, no key. Driver photos and circuit maps come from the F1 media CDN.
