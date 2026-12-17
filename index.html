@@ -11,6 +11,25 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+  <!-- Intro animation: F1 start lights. Skipped by a click, any key, or reduced motion. -->
+  <div class="intro" id="intro" role="presentation">
+    <div class="intro-stage">
+      <div class="intro-lights" aria-hidden="true">
+        <span class="intro-pod"><span class="intro-lamp"></span><span class="intro-lamp"></span></span>
+        <span class="intro-pod"><span class="intro-lamp"></span><span class="intro-lamp"></span></span>
+        <span class="intro-pod"><span class="intro-lamp"></span><span class="intro-lamp"></span></span>
+        <span class="intro-pod"><span class="intro-lamp"></span><span class="intro-lamp"></span></span>
+        <span class="intro-pod"><span class="intro-lamp"></span><span class="intro-lamp"></span></span>
+      </div>
+      <div class="intro-brand">
+        <span class="intro-kicker">Lights out and away we go</span>
+        <span class="intro-title">F1 <span>Weekend</span></span>
+        <span class="intro-sub">2026 Season Companion · Calendar, Standings &amp; Reminders</span>
+      </div>
+    </div>
+    <button class="intro-skip" type="button" id="introSkip">Skip intro</button>
+  </div>
+
   <div id="app">
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar" aria-label="Sidebar">
@@ -86,6 +105,7 @@
           <div id="heroMount"></div>
           <div id="dashStats" class="stat-row"></div>
           <div id="dashGrid" class="dash-grid"></div>
+          <div id="nextSeasonMount"></div>
         </section>
 
         <!-- CALENDAR -->

@@ -1135,3 +1135,226 @@ kbd { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); border:
   .dev-bar, .dev-alerts { left: 18px; }
   .dev-alerts { max-width: calc(100vw - 36px); }
 }
+
+/* =========================================================
+   UPCOMING SEASON 2027
+   ========================================================= */
+.season-next { margin-top: 22px; }
+.season-next-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.season-next-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.season-next-title { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.01em; }
+.season-next-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+.season-next-count { text-align: right; }
+.season-next-count small {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.s27-countdown {
+  font-family: var(--mono);
+  font-size: 1.22rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+.s27-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.s27-opener .s27-race-title { font-size: 1.2rem; font-weight: 800; margin-top: 5px; }
+.s27-opener .s27-loc {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.s27-note { font-size: 0.72rem; color: var(--muted); margin-top: 12px; line-height: 1.45; }
+.s27-note i { color: var(--cyan); margin-right: 5px; }
+.s27-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.s27-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.s27-row:first-child { border-top: none; }
+.s27-row.is-opener { background: rgba(56, 214, 255, 0.05); border-radius: 8px; }
+.s27-round { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: var(--muted); text-align: center; }
+.s27-race { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.s27-race-name { font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.s27-race-name .badge { padding: 1px 6px; font-size: 0.56rem; }
+.s27-race-loc { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s27-time { text-align: right; font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+.s27-time small {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1px;
+}
+@media (max-width: 1180px) {
+  .s27-grid { grid-template-columns: 1fr; }
+  .s27-list { max-height: none; }
+}
+@media (max-width: 760px) {
+  .season-next-count { text-align: left; }
+}
+
+/* =========================================================
+   INTRO ANIMATION (F1 start lights)
+   ========================================================= */
+body.intro-lock { overflow: hidden; }
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  background:
+    radial-gradient(700px 420px at 50% 42%, rgba(255, 42, 58, 0.16), transparent 70%),
+    #06080b;
+  cursor: pointer;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.intro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  transition: transform 0.45s ease;
+}
+.intro.is-leaving .intro-stage { transform: translateY(-10px); }
+.intro-lights {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #0c0f14;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.intro-pod {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.intro-pod:nth-child(1) { --d: 0.45s; }
+.intro-pod:nth-child(2) { --d: 0.80s; }
+.intro-pod:nth-child(3) { --d: 1.15s; }
+.intro-pod:nth-child(4) { --d: 1.50s; }
+.intro-pod:nth-child(5) { --d: 1.85s; }
+.intro-lamp {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a1a1e, #1b0d0f 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.intro:not(.is-out) .intro-lamp {
+  animation: introLampOn 0.14s ease-out var(--d) forwards;
+}
+@keyframes introLampOn {
+  from {
+    background: radial-gradient(circle at 35% 30%, #3a1a1e, #1b0d0f 70%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  to {
+    background: radial-gradient(circle at 35% 30%, #ff8a94, #ff1f30 55%, #c40e1d 100%);
+    box-shadow: 0 0 22px rgba(255, 42, 58, 0.85), 0 0 46px rgba(255, 42, 58, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+}
+.intro-brand { text-align: center; }
+.intro-kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.intro-title {
+  display: block;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.intro-title span { color: var(--accent); }
+.intro-sub {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  letter-spacing: 0.04em;
+}
+.intro-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.intro-skip:hover { color: var(--text); border-color: var(--line-strong); }
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+}
+
+/* 2027 opener rows: four columns (no status badge column) so names fit */
+.s27-opener .session-row {
+  grid-template-columns: 46px minmax(0, 1fr) 138px 138px;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .s27-opener .session-row { grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .s27-opener .session-row .session-time.track { display: none; }
+}

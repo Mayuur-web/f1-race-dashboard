@@ -285,10 +285,11 @@
           <div class="champion-team"><span class="dot" style="background:${esc(champ.colour)}"></span>${esc(champ.team)} &nbsp;·&nbsp; #${champ.number} &nbsp;·&nbsp; ${champ.points} pts</div>
           <div class="hero-meta-list">
             <div class="hero-meta-item"><i class="fa-solid fa-flag-checkered"></i><span><b>${esc(teamChamp ? teamChamp.name : '—')}</b> &nbsp;Constructors' Champion · ${teamChamp ? teamChamp.points : 0} pts</span></div>
-            <div class="hero-meta-item"><i class="fa-solid fa-circle-check"></i><span>Final standings are locked in. The next season calendar appears here automatically once OpenF1 publishes it.</span></div>
+            <div class="hero-meta-item"><i class="fa-solid fa-circle-check"></i><span>Final standings are locked in. The 2027 season opens with the Bahrain Grand Prix on 12–14 March 2027.</span></div>
           </div>
           <div class="hero-actions">
             <button class="btn-primary" data-view="standings"><i class="fa-solid fa-ranking-star"></i> Final standings</button>
+            <button class="btn-ghost" data-scroll="nextSeasonMount"><i class="fa-solid fa-forward"></i> 2027 season</button>
             <button class="btn-ghost" data-view="calendar"><i class="fa-solid fa-calendar-days"></i> Review the season</button>
           </div>
         </div>
@@ -452,6 +453,105 @@
           <div class="mini-list">${topDrivers || '<p style="color:var(--muted);font-size:.82rem">No driver data.</p>'}</div>
         </div>
       </div>`;
+  }
+
+  // ------------------------------------------------------------------
+  // UPCOMING SEASON 2027 (static schedule, not from OpenF1)
+  // ------------------------------------------------------------------
+  function shiftLabel(ms, offsetMin) {
+    const t = ms + offsetMin * 60000;
+    return `${fmtDate(t)} · ${fmtTime(t)}`;
+  }
+
+  function tickNextSeason() {
+    const el = $('#s27Countdown');
+    const S27 = F1.NEXT_SEASON;
+    if (!el || !S27) return;
+    const firstUtc = Date.parse(S27.opener.sessions[0].utc);
+    const diff = firstUtc - Date.now();
+    if (diff <= 0) {
+      const raceUtc = Date.parse(S27.opener.sessions[S27.opener.sessions.length - 1].utc);
+      el.textContent = raceUtc - Date.now() > 0 ? 'Season is live' : 'Season 2027 is complete';
+      return;
+    }
+    const totalSec = Math.floor(diff / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const mi = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    el.textContent = `${d}d ${pad(h)}:${pad(mi)}:${pad(s)}`;
+  }
+
+  function renderNextSeason() {
+    const mount = $('#nextSeasonMount');
+    const S27 = F1.NEXT_SEASON;
+    if (!mount || !S27) return;
+    const opener = S27.opener;
+
+    const sessionRows = opener.sessions.map((s) => {
+      const utc = Date.parse(s.utc);
+      return `
+        <div class="session-row s27-session-row">
+          <span class="session-code ${sessionCodeClass(s.code)}">${esc(s.code)}</span>
+          <span class="session-name">${esc(s.label)}</span>
+          <span class="session-time ist"><small>IST</small>${shiftLabel(utc, IST_MIN)}</span>
+          <span class="session-time track"><small>Track</small>${shiftLabel(utc, opener.offsetMin)}</span>
+        </div>`;
+    }).join('');
+
+    const calendarRows = S27.calendar.map((r) => {
+      const raceIst = Date.parse(r.raceUtc) + IST_MIN * 60000;
+      return `
+        <div class="s27-row${r.round === 1 ? ' is-opener' : ''}">
+          <span class="s27-round">${pad(r.round)}</span>
+          <span class="s27-race">
+            <span class="s27-race-name">${esc(r.name)}${r.sprint ? ' <span class="badge sprint">Sprint</span>' : ''}</span>
+            <span class="s27-race-loc">${esc(r.location)}, ${esc(r.country)} · ${esc(r.dates)}</span>
+          </span>
+          <span class="s27-time"><small>Race · IST</small>${fmtDate(raceIst)} · ${fmtTime(raceIst)}</span>
+        </div>`;
+    }).join('');
+
+    mount.innerHTML = `
+      <div class="season-next">
+        <div class="season-next-head">
+          <div>
+            <div class="season-next-eyebrow"><span class="badge soon">Upcoming season</span><span>2027 FIA Formula One World Championship</span></div>
+            <div class="season-next-title">2027 season · ${S27.rounds} rounds · ${S27.sprintRounds} Sprint weekends</div>
+            <div class="season-next-sub">Season opener: Bahrain Grand Prix · 12–14 March 2027 · ${esc(S27.preSeason)}</div>
+          </div>
+          <div class="season-next-count">
+            <small>First session (FP1) starts in</small>
+            <div class="s27-countdown" id="s27Countdown">—</div>
+          </div>
+        </div>
+        <div class="s27-grid">
+          <div class="panel s27-opener">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">First race · Round 1</div>
+                <div class="s27-race-title">${esc(opener.name)}</div>
+                <div class="s27-loc">${esc(opener.circuit)} · ${esc(opener.location)}, ${esc(opener.country)} · 12–14 March 2027 <span class="badge sprint">Sprint weekend</span></div>
+              </div>
+            </div>
+            <div class="session-list">${sessionRows}</div>
+            <div class="s27-note">
+              <i class="fa-regular fa-clock"></i> IST is UTC+5:30. Track local time is ${fmtOffset(opener.offsetMin)}. Start times from Formula 1.
+            </div>
+          </div>
+          <div class="panel s27-cal">
+            <div class="panel-head">
+              <span class="panel-title">2027 calendar · 24 rounds</span>
+              <span class="badge sprint">10 Sprints</span>
+            </div>
+            <div class="s27-list">${calendarRows}</div>
+            <div class="s27-note">
+              <i class="fa-regular fa-calendar"></i> Race start times in IST. Dates are circuit weekend dates. Calendar and start times from Formula 1.
+            </div>
+          </div>
+        </div>
+      </div>`;
+    tickNextSeason();
   }
 
   // ------------------------------------------------------------------
@@ -1146,6 +1246,13 @@
       const driverBtn = target.closest('[data-open-driver]');
       if (driverBtn) { openDriverModal(driverBtn.dataset.openDriver); return; }
 
+      const scrollBtn = target.closest('[data-scroll]');
+      if (scrollBtn) {
+        const hit = document.getElementById(scrollBtn.dataset.scroll);
+        if (hit) hit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
       const viewBtn = target.closest('[data-view]');
       if (viewBtn) {
         switchView(viewBtn.dataset.view, { standingsMode: viewBtn.dataset.standingsGoto });
@@ -1217,6 +1324,7 @@
     refreshTimeDerived();
     renderHero();
     renderDashboard();
+    renderNextSeason();
     renderCalendar();
     renderStandings();
     renderStatus();
@@ -1232,10 +1340,51 @@
   function onSecond() {
     tickClock();
     tickCountdown();
+    tickNextSeason();
     tickDevClock();
   }
 
+  // ------------------------------------------------------------------
+  // INTRO ANIMATION (start lights, plays once per page load)
+  // ------------------------------------------------------------------
+  function runIntro() {
+    const intro = $('#intro');
+    if (!intro) return;
+    let skip = false;
+    try {
+      skip = new URLSearchParams(window.location.search).has('sim') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { /* ignore */ }
+    if (skip) { intro.remove(); return; }
+
+    document.body.classList.add('intro-lock');
+    let done = false;
+    let timers = [];
+    function endIntro() {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      document.body.classList.remove('intro-lock');
+      window.removeEventListener('keydown', onKey);
+      intro.classList.add('is-leaving');
+      setTimeout(() => intro.remove(), 500);
+    }
+    function onKey() { endIntro(); }
+    // Lights come on one column at a time (CSS delays), then go out at 2.35 s.
+    timers.push(setTimeout(() => intro.classList.add('is-out'), 2350));
+    timers.push(setTimeout(() => {
+      done = true;
+      document.body.classList.remove('intro-lock');
+      window.removeEventListener('keydown', onKey);
+      intro.classList.add('is-leaving');
+      setTimeout(() => intro.remove(), 500);
+    }, 2750));
+    intro.addEventListener('click', endIntro);
+    window.addEventListener('keydown', onKey);
+  }
+
   function init() {
+    runIntro();
     mountDevBar();
     STATE = F1.buildState(window.F1_SNAPSHOT || {});
     bindEvents();
