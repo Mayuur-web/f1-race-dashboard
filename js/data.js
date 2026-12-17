@@ -329,11 +329,65 @@
     };
   }
 
+  // ------------------------------------------------------------------
+  // Upcoming season 2027 (official F1 calendar + published start times)
+  // Race times are UTC. IST = UTC+5:30. Opener track time = UTC+3 (Bahrain).
+  // ------------------------------------------------------------------
+  const NEXT_SEASON = {
+    year: 2027,
+    rounds: 24,
+    sprintRounds: 10,
+    preSeason: 'Pre-season testing · Bahrain · 24–27 February 2027',
+    opener: {
+      round: 1,
+      name: 'Bahrain Grand Prix',
+      circuit: 'Bahrain International Circuit',
+      location: 'Sakhir',
+      country: 'Bahrain',
+      offsetMin: 3 * 60,
+      sprint: true,
+      sessions: [
+        { code: 'FP1', label: 'Practice 1', utc: '2027-03-12T11:30:00Z' },
+        { code: 'SQ', label: 'Sprint Qualifying', utc: '2027-03-12T15:30:00Z' },
+        { code: 'SPR', label: 'Sprint', utc: '2027-03-13T12:00:00Z' },
+        { code: 'Q', label: 'Qualifying', utc: '2027-03-13T16:00:00Z' },
+        { code: 'R', label: 'Race', utc: '2027-03-14T15:00:00Z' }
+      ]
+    },
+    calendar: [
+      { round: 1, name: 'Bahrain Grand Prix', circuit: 'Bahrain International Circuit', location: 'Sakhir', country: 'Bahrain', dates: '12–14 Mar', sprint: true, raceUtc: '2027-03-14T15:00:00Z' },
+      { round: 2, name: 'Saudi Arabian Grand Prix', circuit: 'Jeddah Corniche Circuit', location: 'Jeddah', country: 'Saudi Arabia', dates: '19–21 Mar', sprint: false, raceUtc: '2027-03-21T18:00:00Z' },
+      { round: 3, name: 'Australian Grand Prix', circuit: 'Albert Park Circuit', location: 'Melbourne', country: 'Australia', dates: '2–4 Apr', sprint: true, raceUtc: '2027-04-04T05:00:00Z' },
+      { round: 4, name: 'Japanese Grand Prix', circuit: 'Suzuka International Racing Course', location: 'Suzuka', country: 'Japan', dates: '9–11 Apr', sprint: true, raceUtc: '2027-04-11T06:00:00Z' },
+      { round: 5, name: 'Chinese Grand Prix', circuit: 'Shanghai International Circuit', location: 'Shanghai', country: 'China', dates: '16–18 Apr', sprint: false, raceUtc: '2027-04-18T07:00:00Z' },
+      { round: 6, name: 'Miami Grand Prix', circuit: 'Miami International Autodrome', location: 'Miami', country: 'United States', dates: '30 Apr – 2 May', sprint: false, raceUtc: '2027-05-02T20:00:00Z' },
+      { round: 7, name: 'Canadian Grand Prix', circuit: 'Circuit Gilles Villeneuve', location: 'Montréal', country: 'Canada', dates: '21–23 May', sprint: true, raceUtc: '2027-05-23T19:00:00Z' },
+      { round: 8, name: 'Monaco Grand Prix', circuit: 'Circuit de Monaco', location: 'Monte Carlo', country: 'Monaco', dates: '4–6 Jun', sprint: true, raceUtc: '2027-06-06T13:00:00Z' },
+      { round: 9, name: 'Portuguese Grand Prix', circuit: 'Algarve International Circuit', location: 'Portimão', country: 'Portugal', dates: '18–20 Jun', sprint: false, raceUtc: '2027-06-20T14:00:00Z' },
+      { round: 10, name: 'British Grand Prix', circuit: 'Silverstone Circuit', location: 'Silverstone', country: 'Great Britain', dates: '2–4 Jul', sprint: true, raceUtc: '2027-07-04T14:00:00Z' },
+      { round: 11, name: 'Austrian Grand Prix', circuit: 'Red Bull Ring', location: 'Spielberg', country: 'Austria', dates: '9–11 Jul', sprint: false, raceUtc: '2027-07-11T13:00:00Z' },
+      { round: 12, name: 'Belgian Grand Prix', circuit: 'Circuit de Spa-Francorchamps', location: 'Spa-Francorchamps', country: 'Belgium', dates: '23–25 Jul', sprint: false, raceUtc: '2027-07-25T13:00:00Z' },
+      { round: 13, name: 'Hungarian Grand Prix', circuit: 'Hungaroring', location: 'Budapest', country: 'Hungary', dates: '30 Jul – 1 Aug', sprint: false, raceUtc: '2027-08-01T13:00:00Z' },
+      { round: 14, name: 'Italian Grand Prix', circuit: 'Autodromo Nazionale Monza', location: 'Monza', country: 'Italy', dates: '3–5 Sep', sprint: true, raceUtc: '2027-09-05T13:00:00Z' },
+      { round: 15, name: 'Spanish Grand Prix', circuit: 'Madring', location: 'Madrid', country: 'Spain', dates: '10–12 Sep', sprint: false, raceUtc: '2027-09-12T13:00:00Z' },
+      { round: 16, name: 'Azerbaijan Grand Prix', circuit: 'Baku City Circuit', location: 'Baku', country: 'Azerbaijan', dates: '24–26 Sep', sprint: false, raceUtc: '2027-09-26T11:00:00Z' },
+      { round: 17, name: 'Turkish Grand Prix', circuit: 'Istanbul Park', location: 'Istanbul', country: 'Türkiye', dates: '1–3 Oct', sprint: false, raceUtc: '2027-10-03T12:00:00Z' },
+      { round: 18, name: 'Singapore Grand Prix', circuit: 'Marina Bay Street Circuit', location: 'Singapore', country: 'Singapore', dates: '8–10 Oct', sprint: false, raceUtc: '2027-10-10T12:00:00Z' },
+      { round: 19, name: 'United States Grand Prix', circuit: 'Circuit of the Americas', location: 'Austin', country: 'United States', dates: '22–24 Oct', sprint: false, raceUtc: '2027-10-24T20:00:00Z' },
+      { round: 20, name: 'Mexico City Grand Prix', circuit: 'Autódromo Hermanos Rodríguez', location: 'Mexico City', country: 'Mexico', dates: '29–31 Oct', sprint: false, raceUtc: '2027-10-31T20:00:00Z' },
+      { round: 21, name: 'São Paulo Grand Prix', circuit: 'Autódromo José Carlos Pace', location: 'São Paulo', country: 'Brazil', dates: '5–7 Nov', sprint: true, raceUtc: '2027-11-07T17:00:00Z' },
+      { round: 22, name: 'Las Vegas Grand Prix', circuit: 'Las Vegas Strip Circuit', location: 'Las Vegas', country: 'United States', dates: '18–20 Nov', sprint: false, raceUtc: '2027-11-21T04:00:00Z' },
+      { round: 23, name: 'Qatar Grand Prix', circuit: 'Lusail International Circuit', location: 'Lusail', country: 'Qatar', dates: '3–5 Dec', sprint: true, raceUtc: '2027-12-05T16:00:00Z' },
+      { round: 24, name: 'Abu Dhabi Grand Prix', circuit: 'Yas Marina Circuit', location: 'Abu Dhabi', country: 'United Arab Emirates', dates: '10–12 Dec', sprint: true, raceUtc: '2027-12-12T13:00:00Z' }
+    ]
+  };
+
   global.F1 = {
     OPENF1_BASE,
     SEASON_YEAR,
     IST_OFFSET_MIN,
     NOTIFY_LEAD_MIN,
+    NEXT_SEASON,
     fetchLiveSnapshot,
     buildState,
     prettyName,

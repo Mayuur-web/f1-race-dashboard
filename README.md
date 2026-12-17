@@ -15,6 +15,8 @@ The app is plain HTML, CSS and JavaScript. It needs no build step and no API key
 - **Race details** — circuit map, track facts, full weekend schedule in IST and track local time, and per-session reminders.
 - **Driver profile** — real F1 photos, points, gap to leader and team mates.
 - **Reminders** — browser notification 15 minutes before every Qualifying and Race. You can mute single sessions.
+- **Upcoming season 2027** — full 24-round 2027 calendar with race start times in IST, plus the opening Bahrain Grand Prix weekend schedule (Sprint weekend, 12–14 March 2027) in IST and track time, with a countdown to Practice 1.
+- **Intro animation** — a short F1 start-lights intro on page load. Click or press any key to skip it. It is off for reduced-motion settings and `?sim=` runs.
 - **Keyboard** — `1` Dashboard, `2` Calendar, `3` Standings, `/` search, `Esc` close a window, `Enter` open the focused row.
 
 ## Run locally
@@ -34,6 +36,12 @@ js/
 ├── data.js       # OpenF1 client + state builder (window.F1)
 └── ui.js         # Rendering, interactions, modals, reminders, dev simulation
 ```
+
+## 2027 season data
+The 2027 calendar is static data in `js/data.js` (`F1.NEXT_SEASON`), because OpenF1 only has live timing for seasons already running. Dates and race start times come from Formula 1: the official 2027 calendar (published 16 September 2026) and the official 2027 start times (published 9 December 2026). The 2027 section on the Dashboard shows:
+- the first race weekend: Bahrain Grand Prix, 12–14 March 2027 (Practice 1, Sprint Qualifying, Sprint, Qualifying, Race) in IST and track local time (UTC+03:00),
+- a countdown to Practice 1,
+- all 24 rounds with Sprint weekends marked and race start times in IST.
 
 ## Dev simulation (test countdown, badges, rollover, reminders)
 The 2026 season is over, so future-session UI is normally not visible. Add `?sim=<time>` to the URL to start the app clock at a chosen time. The clock then keeps moving forward in real time. This is a dev tool only; without `?sim` the app uses the real clock.
