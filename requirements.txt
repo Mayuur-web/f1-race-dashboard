@@ -1,4 +1,0 @@
-fastf1
-pandas
-flask
-flask-cors
