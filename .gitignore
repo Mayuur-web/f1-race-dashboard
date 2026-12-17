@@ -1,0 +1,9 @@
+# FastF1 data cache (rebuilt on first run)
+cache/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local env files
+.env

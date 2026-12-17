@@ -11,6 +11,55 @@
   const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   // ------------------------------------------------------------------
+  // DEV simulation — open the app with ?sim=<ISO time or epoch ms>.
+  // Example: ?sim=2026-05-23T19:45:00Z (15 min before Canadian GP Qualifying).
+  // The app clock starts at that time and keeps moving forward in real time,
+  // so countdown, "Next up" badges, rollover and reminders can be tested.
+  // Dev reminders use their own localStorage keys and never touch real ones.
+  // ------------------------------------------------------------------
+  const DEV = (function () {
+    let raw = null;
+    try { raw = new URLSearchParams(window.location.search).get('sim'); } catch (e) { /* ignore */ }
+    if (!raw) return { active: false };
+    const ms = /^\d+$/.test(raw) ? Number(raw) : Date.parse(raw);
+    if (!isFinite(ms)) {
+      console.warn('[F1 dev] Bad ?sim value:', raw, '— use an ISO time like 2026-05-23T19:45:00Z or epoch ms.');
+      return { active: false };
+    }
+    return { active: true, raw, base: ms };
+  })();
+
+  const realNow = Date.now.bind(Date);
+  let simBase = DEV.active ? DEV.base : 0;
+  let simRealStart = realNow();
+  if (DEV.active) Date.now = () => simBase + (realNow() - simRealStart);
+
+  const DEV_TOOLS = {
+    active: DEV.active,
+    simStart: DEV.active ? DEV.base : null,
+    notifications: [],
+    jump: function (t) {
+      const ms = typeof t === 'number' ? t : Date.parse(String(t));
+      if (!isFinite(ms)) return null;
+      simBase = ms;
+      simRealStart = realNow();
+      if (DEV.active && STATE) {
+        tickClock();
+        tickDevClock();
+        refreshTimeDerived();
+        renderAll();
+        checkReminders();
+      }
+      return Date.now();
+    }
+  };
+  if (DEV.active) {
+    window.F1_DEV = DEV_TOOLS;
+    console.info('[F1 dev] Simulated clock starts at ' + new Date(DEV.base).toISOString() +
+      ' and moves forward in real time. Use F1_DEV.jump(ms or ISO time) to move it.');
+  }
+
+  // ------------------------------------------------------------------
   // App state (UI side)
   // ------------------------------------------------------------------
   let STATE = null;
@@ -34,12 +83,13 @@
   let heroEndUtc = null;
   let heroRolloverScheduled = false;
 
+  function storageKey(key) { return DEV.active ? 'f1_dev_' + key : key; }
   function loadSet(key) {
-    try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
+    try { return new Set(JSON.parse(localStorage.getItem(storageKey(key)) || '[]')); }
     catch (e) { return new Set(); }
   }
   function saveSet(key, set) {
-    try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(storageKey(key), JSON.stringify([...set])); } catch (e) { /* ignore */ }
   }
 
   // ------------------------------------------------------------------
@@ -845,6 +895,7 @@
       lastLiveAt = Date.now();
       liveError = null;
       renderAll();
+      checkReminders();
       if (manual) toast('Live data updated from OpenF1.', 'ok');
     } catch (err) {
       liveError = (err && err.message) || String(err);
@@ -861,17 +912,21 @@
   // REMINDERS (browser Notifications API)
   // ------------------------------------------------------------------
   function notificationsSupported() { return 'Notification' in window; }
+  function notificationsAllowed() {
+    if (DEV.active) return true; // simulated run: let reminders fire so they can be checked
+    return notificationsSupported() && Notification.permission === 'granted';
+  }
 
   function updateRemindersBtn() {
     const btn = $('#remindersBtn');
     const label = $('#remindersBtnLabel');
     if (!btn) return;
     const supported = notificationsSupported();
-    const granted = supported && Notification.permission === 'granted';
+    const granted = notificationsAllowed();
     btn.classList.toggle('on', granted);
     const icon = btn.querySelector('i');
     if (icon) icon.className = granted ? 'fa-solid fa-bell' : 'fa-regular fa-bell';
-    if (label) label.textContent = !supported ? 'No support' : (granted ? 'Reminders on' : 'Reminders');
+    if (label) label.textContent = DEV.active ? 'Reminders on · dev' : (!supported ? 'No support' : (granted ? 'Reminders on' : 'Reminders'));
     btn.title = granted
       ? 'Reminders are on: alerts 15 minutes before every Qualifying and Race.'
       : 'Turn on browser reminders for Qualifying and Race (15 minutes before start).';
@@ -888,6 +943,15 @@
   }
 
   async function enableReminders() {
+    if (DEV.active) {
+      const up = upcomingReminderSessions();
+      const first = up[0];
+      toast(first
+        ? 'Dev simulation: reminders are on. Next alert: ' + first.label + ' at ' + first.meeting.name + ', ' + fmtTime(first.ist) + ' IST on ' + fmtDate(first.ist) + '.'
+        : 'Dev simulation: reminders are on. There is no upcoming Qualifying or Race in this simulated window.', 'ok', 5200);
+      checkReminders();
+      return;
+    }
     if (!notificationsSupported()) {
       toast('This browser does not support notifications.', 'warn');
       return;
@@ -921,7 +985,7 @@
   }
 
   function checkReminders() {
-    if (!notificationsSupported() || Notification.permission !== 'granted' || !STATE) return;
+    if (!notificationsAllowed() || !STATE) return;
     const now = Date.now();
     const leadMs = F1.NOTIFY_LEAD_MIN * 60000;
     STATE.sessionsFlat.forEach((s) => {
@@ -943,6 +1007,15 @@
     const icon = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b0d10"/><circle cx="16" cy="16" r="11" stroke="#ff2a3a" stroke-width="2.5" fill="none"/><path d="M16 7c-3 2.2-5 5-5 8.5 0 2.2 1.8 4.3 5 5.7 3.2-1.4 5-3.5 5-5.7 0-3.5-2-6.3-5-8.5z" fill="#ff2a3a"/></svg>'
     );
+    if (DEV.active) {
+      DEV_TOOLS.notifications.push({ title: title, body: body, tag: 'f1-session-' + s.key, sessionKey: s.key, at: Date.now() });
+      showDevAlert(title, body);
+      console.info('[F1 dev] Reminder notification fired:', title, '|', body);
+    }
+    if (!notificationsSupported() || Notification.permission !== 'granted') {
+      if (!DEV.active) console.warn('[F1] Notification skipped: permission is not granted.');
+      return;
+    }
     try {
       const n = new Notification(title, { body, icon, tag: 'f1-session-' + s.key, requireInteraction: false });
       n.onclick = () => {
@@ -953,6 +1026,50 @@
     } catch (err) {
       console.warn('[F1] Notification failed:', err);
     }
+  }
+
+  // ------------------------------------------------------------------
+  // DEV simulation UI (clock bar + in-page notification alerts)
+  // ------------------------------------------------------------------
+  function mountDevBar() {
+    if (!DEV.active) return;
+    const bar = document.createElement('div');
+    bar.id = 'devBar';
+    bar.className = 'dev-bar';
+    bar.innerHTML = '<span class="dev-tag">Dev · simulated clock</span>' +
+      '<span class="dev-clock" id="devClock"></span>' +
+      '<button class="dev-exit" id="devExit" title="Remove ?sim from the URL and reload">Exit</button>';
+    document.body.appendChild(bar);
+    const alerts = document.createElement('div');
+    alerts.id = 'devAlerts';
+    alerts.className = 'dev-alerts';
+    document.body.appendChild(alerts);
+    const exit = $('#devExit');
+    if (exit) exit.addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('sim');
+      window.location.href = url.toString();
+    });
+    tickDevClock();
+  }
+
+  function tickDevClock() {
+    const el = $('#devClock');
+    if (!el || !DEV.active) return;
+    const p = dParts(istMsOf(Date.now()));
+    el.textContent = fmtDate(istMsOf(Date.now())) + ' · ' + pad(p.h) + ':' + pad(p.mi) + ':' + pad(p.s) + ' IST';
+  }
+
+  function showDevAlert(title, body) {
+    const host = $('#devAlerts');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'dev-alert';
+    el.innerHTML = '<div class="dev-alert-head"><i class="fa-solid fa-bell"></i> Reminder notification fired</div>' +
+      '<div class="dev-alert-title">' + esc(title) + '</div>' +
+      '<div class="dev-alert-body">' + esc(body) + '</div>';
+    host.appendChild(el);
+    while (host.children.length > 4) host.removeChild(host.firstChild);
   }
 
   function toggleReminder(sessionKey) {
@@ -1115,12 +1232,15 @@
   function onSecond() {
     tickClock();
     tickCountdown();
+    tickDevClock();
   }
 
   function init() {
+    mountDevBar();
     STATE = F1.buildState(window.F1_SNAPSHOT || {});
     bindEvents();
     renderAll();
+    checkReminders();
     tickClock();
     $('#viewTitle').textContent = VIEW_META.dashboard.title;
     $('#viewSubtitle').textContent = VIEW_META.dashboard.subtitle;

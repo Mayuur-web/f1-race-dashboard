@@ -1,108 +1,123 @@
-# 🏁 F1 Race Analytics Dashboard
+# 🏁 F1 Race Dashboard
 
-An interactive Formula 1 analytics dashboard built using FastF1, Flask, and JavaScript. Get real-time race analytics, lap time visualizations, tire strategies, and driver performance comparisons.
+This repo has two apps:
 
-## ✨ Latest Updates
-- ✅ Fixed critical bugs and improved error handling
-- ✅ Optimized cache management (excluded pycache from tracking)
-- ✅ Enhanced code stability and performance
+| App | What it is | Where it runs |
+| --- | --- | --- |
+| **F1 Weekend 2026** | Desktop companion for the 2026 F1 season. Live OpenF1 data, real driver photos, IST times, race and driver details, browser reminders. | **Live:** https://mayuur-web.github.io/f1-race-dashboard/ · source: [`f1-weekend-2026/`](f1-weekend-2026/) |
+| **F1 Race Analytics** (older) | FastF1 + Flask dashboard for lap times, tyre strategy and pace of one race weekend. | Local only: `python app.py` (see below) |
 
-## 🚀 Features
-- **Live Leaderboard** - Real-time race standings and positions
-- **Lap Time Visualization** - Interactive charts for lap performance analysis
-- **Tire Strategy Tracking** - Monitor pit stops and tire compound strategies
-- **Driver Pace Comparison** - Compare performance metrics across drivers
-- **Pit Stop Prediction** - Analyze pit stop timing and strategy
+---
 
-## 🛠 Tech Stack
-- **Backend:** Python (FastF1, Pandas, Flask)
-- **Frontend:** JavaScript (Chart.js), HTML/CSS
-- **Data Source:** FastF1 API (official F1 timing data)
+## 🏎️ F1 Weekend 2026 (main app)
 
-## 📋 Prerequisites
-- Python 3.8+
-- pip or conda
-- Modern web browser
+Live site: **https://mayuur-web.github.io/f1-race-dashboard/**
 
-## ▶️ Installation & Setup
+The app is plain HTML, CSS and JavaScript. It needs no build step and no API key.
 
-### 1. Clone the Repository
+### Features
+- **Live data from OpenF1** — meetings, sessions, drivers, driver standings and constructor standings for the 2026 season. Refreshes every 5 minutes, with a manual refresh button.
+- **Works offline** — if OpenF1 is slow or down, the app shows a saved snapshot (`js/snapshot.js`).
+- **Dashboard** — next or live session hero with countdown, weekend schedule, season stats, top 5 drivers and top 5 constructors.
+- **Calendar** — all 23 rounds with search, filters (all / sprint / upcoming / completed) and an IST ↔ track time switch.
+- **Standings** — driver and constructor tables with points bars, gaps, last-race changes, podium cards and search.
+- **Race details** — circuit map, track facts, full weekend schedule in IST and track local time, and per-session reminders.
+- **Driver profile** — real F1 photos, points, gap to leader and team mates.
+- **Reminders** — browser notification 15 minutes before every Qualifying and Race. You can mute single sessions.
+- **Keyboard** — `1` Dashboard, `2` Calendar, `3` Standings, `/` search, `Esc` close a window, `Enter` open the focused row.
+
+### Run locally
 ```bash
-git clone https://github.com/Mayuur-web/f1-race-dashboard.git
-cd f1-race-dashboard
+# from the repo root
+npx --yes serve f1-weekend-2026 -l 8080
+# then open http://127.0.0.1:8080/
+```
+You can also open `f1-weekend-2026/index.html` directly. Opening from `localhost` or `https` is best because browser notifications and live requests need a normal web origin.
+
+### Project structure
+```
+f1-weekend-2026/
+├── index.html        # App shell: sidebar, top bar, three views, modal and toast roots
+├── css/
+│   └── styles.css    # Desktop dark theme and responsive rules
+└── js/
+    ├── snapshot.js   # Saved 2026 season data (offline fallback)
+    ├── data.js       # OpenF1 client + state builder (window.F1)
+    └── ui.js         # Rendering, interactions, modals, reminders, dev simulation
 ```
 
-### 2. Install Dependencies
+### Dev simulation (test countdown, badges, rollover, reminders)
+The 2026 season is over, so future-session UI is normally not visible. Add `?sim=<time>` to the URL to start the app clock at a chosen time. The clock then keeps moving forward in real time. This is a dev tool only; without `?sim` the app uses the real clock.
+
+```text
+http://127.0.0.1:8080/?sim=2026-05-23T19:45:00Z   # 15 min before Canadian GP Qualifying
+```
+
+`?sim` takes an ISO time or epoch milliseconds. You can build it from any round in the calendar.
+
+While a simulation is on:
+- A yellow **Dev · simulated clock** bar shows the simulated IST time, with an **Exit** button that removes `?sim` and reloads.
+- Reminders are treated as allowed. When one fires, the app opens the normal notification path, records it in `F1_DEV.notifications`, logs it to the console and shows a green in-page alert card. If the browser has already granted notification permission, the real browser notification also fires.
+- Simulated runs use their own storage keys (`f1_dev_*`), so they never mute or mark your real reminders.
+- In the console you can call `F1_DEV.jump("2026-05-23T19:59:55Z")` to move the clock and re-render at once.
+
+What to check:
+1. **Countdown ticks** — open `?sim=2026-05-23T19:40:00Z`. The hero shows "Next session starts in" with a counter going down each second, and Canadian GP Qualifying has a **Next up** badge.
+2. **Reminder fires** — open `?sim=2026-05-23T19:45:00Z` (or any time from 19:45Z to 19:59:59Z). The dev alert says "Reminder notification fired" and `F1_DEV.notifications` has one item.
+3. **Rollover when a session starts** — open `?sim=2026-05-23T19:59:55Z` and wait about 7 seconds. The hero changes from "Next session starts in" to "Live session · ends in", and the badges change from **Next up** to **Live**.
+
+### Deploy (GitHub Pages)
+The workflow in `.github/workflows/pages.yml` publishes the `f1-weekend-2026/` folder to GitHub Pages on every push to `main`. Enable it once under **Settings → Pages → Build and deployment → Source: GitHub Actions** (or run `gh api -X POST repos/Mayuur-web/f1-race-dashboard/pages -f build_type=workflow`).
+
+### Data source
+[OpenF1](https://openf1.org/docs) — public API, no key. Driver photos and circuit maps come from the F1 media CDN.
+
+### Browser support
+Recent Chrome, Edge, Firefox and Safari on desktop. Notifications need permission and a secure context (`https` or `localhost`).
+
+---
+
+## 📊 F1 Race Analytics (older FastF1 dashboard)
+
+A local Flask + FastF1 dashboard for one race weekend. The default session is the 2023 Bahrain Grand Prix.
+
+### Run it
 ```bash
 pip install -r requirements.txt
+python app.py
+# API runs at http://127.0.0.1:5000
+# then open index.html in your browser
+```
+The first start needs internet access: FastF1 downloads timing data and saves it in `cache/`. That folder is not tracked in git.
+
+### API endpoints
+| Endpoint | Returns |
+| --- | --- |
+| `/leaderboard` | Drivers ordered by last known position |
+| `/fastest` | Fastest lap driver and lap time |
+| `/lap_trend/<driver>` | Lap number and lap time for one driver |
+| `/tire_strategy/<driver>` | Lap number and tyre compound for one driver |
+| `/pace/<driver>` | Average lap time for one driver |
+| `/predict_pit/<driver>` | Rough pit lap estimate (heuristic: last lap + 10) |
+
+Set `FLASK_DEBUG=1` to run Flask in debug mode. The Flask API has CORS enabled, so `index.html` can load data from the local server.
+
+### Files
+```
+index.html      # FastF1 dashboard UI
+script.js       # Loads the API data and draws the lap chart (Chart.js)
+style.css       # Dashboard styles
+app.py          # Flask API
+data_loader.py  # Loads and caches a FastF1 session
+processor.py    # Leaderboard data
+analytics.py    # Lap trend, tyre, pace, pit estimate and fastest lap data
+requirements.txt
 ```
 
-### 3. Start the Application
-```bash
-# Start the Flask backend
-python backend/app.py
+### Data source
+[FastF1](https://docs.fastf1.dev/) — official F1 timing data, cached locally.
 
-# Then open frontend/index.html in your browser
-```
+---
 
-The dashboard will be available at `http://localhost:5000` (or your configured port)
-
-## 📁 Project Structure
-```
-f1-race-dashboard/
-├── backend/
-│   ├── app.py                 # Flask server & main application
-│   ├── fastf1_handler.py      # FastF1 API data fetching logic
-│   ├── utils/                 # Utility functions
-│   └── requirements.txt       # Python dependencies
-├── frontend/
-│   ├── index.html             # Main dashboard UI
-│   ├── css/                   # Styling
-│   ├── js/                    # Frontend logic & Chart.js
-│   └── data/                  # Local cache (auto-managed)
-└── README.md                  # Project documentation
-```
-
-## ⚙️ Configuration
-- **FastF1 API:** Rate-limited by default. Adjust polling intervals in backend config if needed
-- **Cache Management:** FastF1 automatically caches data in `frontend/data/`. This improves performance and reduces API calls
-- **Race Selection:** Update race year/season settings in the dashboard UI to analyze different F1 seasons
-
-## 🔒 Ignored Files
-The following files are automatically excluded from version control for better repository hygiene:
-- `__pycache__/` - Python cache files
-- `*.pyc` - Compiled Python files
-- `.cache/` - FastF1 cache (auto-managed by library)
-- `node_modules/` - If using npm packages
-
-## 🐛 Troubleshooting
-
-### Port Already in Use
-If port 5000 is already in use, update the port in `backend/app.py`:
-```python
-app.run(port=5001)  # Use a different port
-```
-
-### FastF1 API Errors
-- Ensure you have an active internet connection
-- Check if FastF1 servers are operational
-- Try clearing the cache: delete the `frontend/data/` directory
-
-### Chart Not Displaying
-- Verify Chart.js is loaded correctly in your browser's developer console
-- Check that JSON data is being returned from the backend
-
-## 📊 Data Source
-FastF1 API (official F1 timing data)
-
-## ▶️ Run Locally
-
-pip install -r requirements.txt  
-python backend/app.py  
-
-Open frontend/index.html
-
-## 📌 Future Improvements
-- Real-time race updates
-- Machine learning predictions
-- Advanced telemetry overlays
+## 🔒 Ignored files
+`.gitignore` excludes `cache/`, `__pycache__/`, `*.pyc` and `.env`.
